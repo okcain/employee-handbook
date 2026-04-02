@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { EmployeeCard } from "./components/EmployeeCard"
+import type { Employee } from "./types/index.ts";
+import { fetchEmployees } from "./services/api.ts";
 
-interface Employee {
-  name: string;
-  email: string;
-  phone: string;
-  address: {
-    city: string;
-  };
-}
 
 function App() {
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -17,22 +11,18 @@ function App() {
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   useEffect(() => {
-    const fetchEmployees = async () => {
+    const loadEmployees = async () => {
       try {
         setLoading(true);
-        const response = await fetch('https://jsonplaceholder.typicode.com/users');
-        if (!response.ok) throw new Error('Failed to fetch employees');
-
-        const data: Employee[] = await response.json();
+        const data = await fetchEmployees();
         setEmployees(data);
       } catch (err: any) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
-    };
-
-    fetchEmployees();
+    }
+    loadEmployees();
   }, []);
 
   if (loading) return <div className="text-center mt-10 text-xl text-slate-400">Loading...</div>;
